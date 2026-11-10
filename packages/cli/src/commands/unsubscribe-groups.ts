@@ -21,7 +21,7 @@ const listCommand = buildCommand({
   parameters: { flags: { ...accountFlag, ...formatFlags } },
   async func(this: void, flags: AccountOnlyFlagValues) {
     await runCommand(async () => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.getUnsubscribeGroups(),
         flags.account,
@@ -53,7 +53,7 @@ const checkCommand = buildCommand({
   },
   async func(this: void, flags: AccountOnlyFlagValues, email: string) {
     await runCommand(async () => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.getUnsubscribedGroups(email),
         flags.account,

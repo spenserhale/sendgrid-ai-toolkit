@@ -8,6 +8,9 @@ import { describeTree, flattenCommands } from "../src/lib/introspect.js";
 
 const CANONICAL_LEAF_VERBS = new Set([
   "list",
+  "set",
+  "migrate",
+  "show",
   "get",
   "check",
   "add",
@@ -44,7 +47,9 @@ for (const { path, command } of commands) {
   }
 
   const flags = Object.keys(command.flags ?? {});
-  for (const b of BANNED_FLAGS) if (flags.includes(b)) errors.push(`${label}: banned flag ${b}`);
+  for (const b of BANNED_FLAGS)
+    if (!(path[0] === "auth" && b === "--yes") && flags.includes(b))
+      errors.push(`${label}: banned flag ${b}`);
 
   const isData = leaf !== "upgrade";
   if (isData) {
@@ -53,7 +58,7 @@ for (const { path, command } of commands) {
     }
   }
 
-  if (command.mutates) {
+  if (command.mutates && path[0] !== "auth") {
     if (!flags.includes("--account") || !flags.includes("--all-accounts")) {
       errors.push(`${label}: write command must take both --account and --all-accounts`);
     }

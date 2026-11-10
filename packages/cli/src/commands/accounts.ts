@@ -14,7 +14,7 @@ export const accountsCommand = buildCommand({
   parameters: { flags: { ...formatFlags } },
   async func(this: void, flags: FormatFlagValues) {
     await runCommand(async () => {
-      const names = new AccountManager().getAccountNames();
+      const names = (await AccountManager.create()).getAccountNames();
       emit(
         names.map((name) => ({ name })),
         flags,

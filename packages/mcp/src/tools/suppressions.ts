@@ -77,7 +77,7 @@ export function registerSuppressionTools(server: FastMCP) {
       parameters: z.object(listParams),
       execute: async (args) => {
         const { account, ...params } = args;
-        const manager = new AccountManager();
+        const manager = await AccountManager.create();
         const results = await manager.runAcrossAccounts(
           (client) => spec.list(client, params),
           account,
@@ -115,7 +115,7 @@ export function registerSuppressionTools(server: FastMCP) {
       account: accountParam,
     }),
     execute: async (args) => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.checkGlobalSuppression(args.email),
         args.account,
@@ -178,7 +178,7 @@ export function registerSuppressionTools(server: FastMCP) {
     annotations: { title: "List unsubscribe groups", ...READ_ONLY },
     parameters: z.object({ account: accountParam }),
     execute: async (args) => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.getUnsubscribeGroups(),
         args.account,
@@ -198,7 +198,7 @@ export function registerSuppressionTools(server: FastMCP) {
       account: accountParam,
     }),
     execute: async (args) => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.getUnsubscribedGroups(args.email),
         args.account,

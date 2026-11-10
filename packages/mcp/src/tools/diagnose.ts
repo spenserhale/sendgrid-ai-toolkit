@@ -26,7 +26,7 @@ export function registerDiagnoseTools(server: FastMCP) {
       account: accountParam,
     }),
     execute: async (args) => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const report = await manager.diagnose(args.email, { account: args.account, days: args.days });
       return respond(report);
     },
@@ -50,7 +50,7 @@ export function registerDiagnoseTools(server: FastMCP) {
       ...scopeParams,
     }),
     execute: async (args) => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const report = await manager.clearSuppressions(args.email, {
         account: args.account,
         allAccounts: args.allAccounts,

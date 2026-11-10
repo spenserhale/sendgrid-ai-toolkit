@@ -52,7 +52,7 @@ export async function runMutation(
   operation: (client: SendgridClient) => Promise<unknown>,
 ): Promise<void> {
   const [verb, past] = VERB[action];
-  const manager = new AccountManager();
+  const manager = await AccountManager.create();
   const target = manager.resolveScope({
     account: flags.account,
     allAccounts: flags["all-accounts"],

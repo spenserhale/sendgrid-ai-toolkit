@@ -28,7 +28,7 @@ export const diagnoseCommand = buildCommand({
   },
   async func(this: void, flags: DiagnoseFlagValues, email: string) {
     await runCommand(async () => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const report = await manager.diagnose(email, { account: flags.account, days: flags.days });
       emit(report, flags, { text: () => diagnoseText(report) });
       exitIfAllFailed(report.accounts);

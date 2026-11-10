@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 /**
  * Find the nearest .env file by walking up from `startDir`.
  */
-function findEnvFile(startDir: string): string | null {
+export function findEnvFile(startDir: string): string | null {
   let dir = resolve(startDir);
   // eslint-disable-next-line no-constant-condition
   while (true) {
@@ -20,7 +20,7 @@ function findEnvFile(startDir: string): string | null {
  * Parse a .env file into key-value pairs.
  * Handles comments, empty lines, and single/double quoted values.
  */
-function parseEnv(content: string): Record<string, string> {
+export function parseEnv(content: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const line of content.split("\n")) {
     const trimmed = line.trim();

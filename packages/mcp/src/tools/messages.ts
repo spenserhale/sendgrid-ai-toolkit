@@ -40,7 +40,7 @@ export function registerMessageTools(server: FastMCP) {
         });
       }
       const query = args.query ?? buildActivityQuery({ toEmail: args.email, days: args.days });
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.getMessages(query, args.limit),
         args.account,

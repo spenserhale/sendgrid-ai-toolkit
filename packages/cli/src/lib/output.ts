@@ -1,5 +1,5 @@
 import { encode } from "@toon-format/toon";
-import { SendgridError } from "@sendgrid-toolkit/sdk";
+import { SendgridError, resolveConfiguredOutput } from "@sendgrid-toolkit/sdk";
 
 /**
  * Output formats:
@@ -7,7 +7,7 @@ import { SendgridError } from "@sendgrid-toolkit/sdk";
  * - json  — pretty JSON, for integrations
  * - toon  — Token-Oriented Object Notation, for coding agents
  */
-export const OUTPUT_FORMATS = ["text", "json", "toon"] as const;
+export const OUTPUT_FORMATS = ["text", "json", "toon", "csv"] as const;
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
 export interface FormatFlags {
@@ -15,6 +15,7 @@ export interface FormatFlags {
   readonly text?: boolean;
   readonly json?: boolean;
   readonly toon?: boolean;
+  readonly csv?: boolean;
 }
 
 export function isOutputFormat(value: unknown): value is OutputFormat {
@@ -44,7 +45,10 @@ export function resolveFormat(
   const fromFlags = [...picked][0];
   if (fromFlags) return fromFlags;
 
-  const fromEnv = env.SENDGRID_OUTPUT?.toLowerCase();
+  const fromEnv = resolveConfiguredOutput({
+    env,
+    ...(env === process.env ? {} : { cwd: "/__sendgrid_no_dotenv__", configFile: null }),
+  })?.toLowerCase();
   if (fromEnv) {
     if (!isOutputFormat(fromEnv)) {
       throw new SendgridError({
@@ -62,10 +66,13 @@ export function resolveFormat(
 export interface Renderers {
   /** Human layout. Required because text is the default format. */
   text: () => string;
+  csv?: () => string;
 }
 
 export function renderOutput(data: unknown, format: OutputFormat, renderers: Renderers): string {
   switch (format) {
+    case "csv":
+      return renderers.csv ? renderers.csv() : renderCsv(data);
     case "json":
       return JSON.stringify(data, null, 2);
     case "toon":
@@ -79,4 +86,27 @@ export function renderOutput(data: unknown, format: OutputFormat, renderers: Ren
 export function emit(data: unknown, flags: FormatFlags, renderers: Renderers): void {
   const output = renderOutput(data, resolveFormat(flags), renderers);
   process.stdout.write(output.endsWith("\n") ? output : `${output}\n`);
+}
+
+function renderCsv(data: unknown): string {
+  const rows = Array.isArray(data) ? data : [data];
+  const records: Record<string, unknown>[] = rows.map((value) =>
+    value !== null && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : { value },
+  );
+  const keys = [...new Set(records.flatMap((row) => Object.keys(row)))];
+  const cell = (value: unknown) => {
+    const text =
+      value === undefined || value === null
+        ? ""
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  return [
+    keys.map(cell).join(","),
+    ...records.map((row) => keys.map((key) => cell(row[key])).join(",")),
+  ].join("\n");
 }

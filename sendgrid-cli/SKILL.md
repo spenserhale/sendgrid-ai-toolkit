@@ -5,7 +5,7 @@ description: "Reference for the `sendgrid` CLI (from spenserhale/sendgrid-ai-too
 
 # sendgrid CLI
 
-Version 0.2.0. Investigate and fix email deliverability for one address across every configured SendGrid account (one per brand).
+Version 0.3.0. Investigate and fix email deliverability for one address across every configured SendGrid account (one per brand).
 
 ## Start here
 
@@ -20,7 +20,7 @@ Run `sendgrid agent-context` for the full machine-readable schema (JSON by defau
 
 ## Output
 
-Formats: `text`, `json`, `toon`. Default `text`; SENDGRID_OUTPUT sets the default; flags win. Use `--toon` when you are the consumer (fewest tokens), `--json` when piping to another program.
+Formats: `text`, `json`, `toon`, `csv`. Default `text`; SENDGRID_OUTPUT sets the default; flags win. Use `--toon` when you are the consumer (fewest tokens), `--json` when piping to another program.
 
 ## Scope and safety
 
@@ -30,6 +30,8 @@ Formats: `text`, `json`, `toon`. Default `text`; SENDGRID_OUTPUT sets the defaul
 
 ## Configuration
 
+- `SENDGRID_KEYCHAIN` — Set 0 to disable OS keychain lookup
+- `SENDGRID_CONFIG_FILE` — User JSON config file with environment-named settings
 - `SENDGRID_ACCOUNTS` — JSON array of { "name", "apiKey", "baseUrl"?, "timeoutMs"? } (preferred)
 - `SENDGRID_API_KEY` — Single API key; becomes an account named "default" when SENDGRID_ACCOUNTS is unset
 - `SENDGRID_BASE_URL` — API base URL (default https://api.sendgrid.com)
@@ -65,17 +67,54 @@ Most commands accept these; they are omitted from the per-command lists below.
 
 ## Commands
 
+### `sendgrid auth set <resource>` (write)
+
+Saves the key under keychain service `sendgrid-toolkit`, named by its env var (e.g. SENDGRID_API_KEY). On a terminal it prompts with hidden input. For scripts and agents, pipe the value with --stdin. The accounts resource accepts the complete SENDGRID_ACCOUNTS JSON array. The key is never accepted as an argument, so it stays out of shell history and process listings. Env vars and .env files still take precedence over the keychain; the output flags a stored key that one of them shadows.
+
+- `--key <value>` — Only this credential (e.g. SENDGRID_ACCOUNTS); default: every key the resource uses
+- `--stdin` — Read the key from stdin instead of prompting (non-interactive)
+- `--csv` — Shortcut for --format csv
+
+### `sendgrid auth list`
+
+Lists every credential key with its keychain state (set/missing) and the source that currently wins (env, envfile:<path>, keychain, config:<path>, or missing). Values are never printed.
+
+- `--csv` — Shortcut for --format csv
+
+### `sendgrid auth delete <resource>` (write)
+
+Deletes the resource's keychain entries, or only --key. Keys set through env, .env, or the user config file are not touched.
+
+- `--key <value>` — Only this credential (e.g. SENDGRID_ACCOUNTS); default: every key the resource uses
+- `--yes` — Confirm the deletion
+- `--csv` — Shortcut for --format csv
+
+### `sendgrid auth migrate` (write)
+
+Stores every key whose active source is a .env file or ~/.config/sendgrid-toolkit/config.json in the OS keychain, skipping keys already there unless --overwrite. Process-environment keys (op run, CI) are left alone. Files are not edited: remove the listed clean_up lines yourself, because a .env value keeps overriding the keychain until you do.
+
+- `--overwrite` — Replace keys that already exist in the keychain
+- `--csv` — Shortcut for --format csv
+
+### `sendgrid config show`
+
+Show redacted configuration and credential sources
+
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid diagnose <email>`
 
 One call, all accounts: recent email activity, blocks, bounces, spam reports, invalid-email entries, the global unsubscribe list, and unsubscribe-group membership. Sources that cannot be checked are reported as unavailable rather than empty. Email Activity is limited to the last --days days (default 30) because unbounded queries time out at SendGrid.
 
 - `--days <value>` (default 30) — Email Activity look-back window in days (default 30; 0 = unbounded, slow)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid clear <email>` (write)
 
 Checks each suppression list (blocks, bounces, spam reports, invalid emails, global unsubscribe, unsubscribe groups) and deletes the address from the ones it appears on. Requires --account <name> or --all-accounts. Always preview with --dry-run first.
 
 - `--list <blocks|bounces|spamReports|invalidEmails|globalSuppression|unsubscribeGroups>` (repeatable) — Restrict to specific lists (repeatable; default: all)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid messages`
 
@@ -85,6 +124,7 @@ Query the Email Activity feed (requires SendGrid's Email Activity History add-on
 - `--query <value>` — Raw SendGrid query, e.g. to_email="user@example.com" AND status="not_delivered"
 - `--limit <value>` (default 20) — Max results per account (default 20)
 - `--days <value>` (default 30) — Email Activity look-back window in days (default 30; 0 = unbounded, slow)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid blocks list`
 
@@ -92,14 +132,19 @@ List blocked email addresses across every configured account (or one with --acco
 
 - `--email <value>` — Filter to a single email address
 - `--limit <value>` (default 20) — Max results per account (default 20)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid blocks get <email>`
 
 Per account: the block record, or null when the address is not on the list.
 
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid blocks delete <email>` (write)
 
 Delete the block entry for one email address. Requires --account <name> or --all-accounts; there is no implicit default. Use --dry-run to preview the target accounts.
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid bounces list`
 
@@ -107,14 +152,19 @@ List bounced email addresses across every configured account (or one with --acco
 
 - `--email <value>` — Filter to a single email address
 - `--limit <value>` (default 20) — Max results per account (default 20)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid bounces get <email>`
 
 Per account: the bounce record, or null when the address is not on the list.
 
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid bounces delete <email>` (write)
 
 Delete the bounce entry for one email address. Requires --account <name> or --all-accounts; there is no implicit default. Use --dry-run to preview the target accounts.
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid spam-reports list`
 
@@ -122,10 +172,13 @@ List spam reports across every configured account (or one with --account). Parti
 
 - `--email <value>` — Filter to a single email address
 - `--limit <value>` (default 20) — Max results per account (default 20)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid spam-reports delete <email>` (write)
 
 Delete the spam report entry for one email address. Requires --account <name> or --all-accounts; there is no implicit default. Use --dry-run to preview the target accounts.
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid invalid-emails list`
 
@@ -133,44 +186,62 @@ List invalid email addresses across every configured account (or one with --acco
 
 - `--email <value>` — Filter to a single email address
 - `--limit <value>` (default 20) — Max results per account (default 20)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid invalid-emails delete <email>` (write)
 
 Delete the invalid email entry for one email address. Requires --account <name> or --all-accounts; there is no implicit default. Use --dry-run to preview the target accounts.
 
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid global-suppressions check <email>`
 
 Check whether an email address is on the global unsubscribe list
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid global-suppressions add <email>` (write)
 
 Suppresses all mail to the address from the targeted account(s). Use when a recipient asks to stop receiving everything. Requires --account <name> or --all-accounts; supports --dry-run.
 
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid global-suppressions delete <email>` (write)
 
 Requires --account <name> or --all-accounts. Use --dry-run to preview the target accounts.
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid unsubscribe-groups list`
 
 List unsubscribe (ASM) groups
 
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid unsubscribe-groups check <email>`
 
 List the unsubscribe groups an email address has opted out of
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid unsubscribe-groups delete <email>` (write)
 
 Requires --group <id> plus --account <name> or --all-accounts. Group ids differ per account, so --all-accounts is rarely what you want here; prefer `sendgrid clear`.
 
 - `--group <value>` — Unsubscribe group id (see `sendgrid unsubscribe-groups list`)
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid accounts`
 
 Names come from SENDGRID_ACCOUNTS (or "default" when only SENDGRID_API_KEY is set). API keys are never printed.
 
+- `--csv` — Shortcut for --format csv
+
 ### `sendgrid agent-context`
 
 Defaults to JSON (use --toon or --text to override). Derived from the live command tree, so it is always in sync with --help. Pipe it to an agent before driving this CLI.
+
+- `--csv` — Shortcut for --format csv
 
 ### `sendgrid upgrade`
 

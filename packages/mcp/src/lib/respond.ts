@@ -1,6 +1,6 @@
 import { encode } from "@toon-format/toon";
 import { z } from "zod";
-import { AccountManager, type AccountScope } from "@sendgrid-toolkit/sdk";
+import { AccountManager, resolveConfiguredOutput, type AccountScope } from "@sendgrid-toolkit/sdk";
 
 /**
  * MCP tools return structured data as a string. Default is JSON; set
@@ -8,7 +8,7 @@ import { AccountManager, type AccountScope } from "@sendgrid-toolkit/sdk";
  * Text is intentionally not offered here: the calling model does the prose.
  */
 export function respond(data: unknown): string {
-  const format = process.env.SENDGRID_OUTPUT?.toLowerCase();
+  const format = resolveConfiguredOutput()?.toLowerCase();
   return format === "toon" ? encode(data) : JSON.stringify(data, null, 2);
 }
 
@@ -70,7 +70,7 @@ export async function runMutation(
   list: string,
   operation: Parameters<AccountManager["runAcrossAccounts"]>[0],
 ): Promise<string> {
-  const manager = new AccountManager();
+  const manager = await AccountManager.create();
   const target = manager.resolveScope(args);
   const accounts = target ? [target] : manager.getAccountNames();
 

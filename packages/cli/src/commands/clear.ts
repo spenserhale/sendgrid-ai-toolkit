@@ -44,7 +44,7 @@ export const clearCommand = buildCommand({
   },
   async func(this: void, flags: ClearFlagValues, email: string) {
     await runCommand(async () => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const report = await manager.clearSuppressions(email, {
         account: flags.account,
         allAccounts: flags["all-accounts"],

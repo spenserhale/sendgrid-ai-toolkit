@@ -67,3 +67,14 @@ export {
   SuppressionListParamsSchema,
   ErrorResponseSchema,
 } from "./types.js";
+
+export * from "./secrets.js";
+export {
+  loadConfig,
+  resolveStoredConfig,
+  redactedConfig,
+  type ResolvedConfig,
+  type LoadConfigOptions,
+} from "./config.js";
+
+export { resolveConfiguredOutput } from "./config.js";

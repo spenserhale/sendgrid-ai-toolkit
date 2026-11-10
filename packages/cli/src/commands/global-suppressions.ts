@@ -27,7 +27,7 @@ const checkCommand = buildCommand({
   },
   async func(this: void, flags: CheckFlagValues, email: string) {
     await runCommand(async () => {
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.checkGlobalSuppression(email),
         flags.account,

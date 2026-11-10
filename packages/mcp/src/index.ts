@@ -1,3 +1,5 @@
+#!/usr/bin/env -S bun --no-env-file
+import { registerAccountTools } from "./tools/accounts.js";
 import { FastMCP } from "fastmcp";
 import { registerMessageTools } from "./tools/messages.js";
 import { registerSuppressionTools } from "./tools/suppressions.js";
@@ -5,7 +7,7 @@ import { registerDiagnoseTools } from "./tools/diagnose.js";
 
 const server = new FastMCP({
   name: "sendgrid-toolkit",
-  version: "0.2.0",
+  version: "0.3.0",
   instructions:
     "SendGrid deliverability tools that fan out across every configured account. " +
     "For 'why isn't this person getting our email?' call diagnose_email first. " +
@@ -15,6 +17,7 @@ const server = new FastMCP({
 
 registerDiagnoseTools(server);
 registerMessageTools(server);
+registerAccountTools(server);
 registerSuppressionTools(server);
 
 server.start({

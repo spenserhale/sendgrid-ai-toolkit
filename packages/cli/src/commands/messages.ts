@@ -58,7 +58,7 @@ export const messagesCommand = buildCommand({
       }
       // --query is passed through verbatim (caller owns the time bound); --email is windowed.
       const query = flags.query ?? buildActivityQuery({ toEmail: flags.email, days: flags.days });
-      const manager = new AccountManager();
+      const manager = await AccountManager.create();
       const results = await manager.runAcrossAccounts(
         (client) => client.getMessages(query, flags.limit),
         flags.account,

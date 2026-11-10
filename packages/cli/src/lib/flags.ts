@@ -10,6 +10,7 @@ export const formatFlags = {
   },
   text: { kind: "boolean", brief: "Shortcut for --format text", default: false },
   json: { kind: "boolean", brief: "Shortcut for --format json", default: false },
+  csv: { kind: "boolean", brief: "Shortcut for --format csv", default: false },
   toon: { kind: "boolean", brief: "Shortcut for --format toon", default: false },
 } as const;
 

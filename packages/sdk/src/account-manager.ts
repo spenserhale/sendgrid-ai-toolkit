@@ -1,5 +1,5 @@
 import { SendgridClient } from "./client.js";
-import { resolveAccounts } from "./config.js";
+import { loadConfig, resolveAccounts } from "./config.js";
 import { SendgridError, serializeError } from "./errors.js";
 import type {
   AccountConfig,
@@ -34,6 +34,16 @@ export interface ClearOptions extends AccountScope {
 }
 
 export class AccountManager {
+  static async create(): Promise<AccountManager> {
+    const config = await loadConfig();
+    if (!config.accounts.length)
+      throw new SendgridError({
+        code: "E_CONFIG",
+        message: "No accounts configured",
+        hint: "Run sendgrid auth set default or sendgrid auth set accounts",
+      });
+    return new AccountManager(config.accounts);
+  }
   private readonly clients: Map<string, SendgridClient>;
 
   constructor(accounts?: AccountConfig[]) {

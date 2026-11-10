@@ -57,7 +57,7 @@ export function buildSuppressionListRoutes<T>(spec: SuppressionListSpec<T>) {
     },
     async func(this: void, flags: ListFlagValues) {
       await runCommand(async () => {
-        const manager = new AccountManager();
+        const manager = await AccountManager.create();
         const results = await manager.runAcrossAccounts(
           (client) => spec.list(client, { email: flags.email, limit: flags.limit }),
           flags.account,
@@ -116,7 +116,7 @@ export function buildSuppressionListRoutes<T>(spec: SuppressionListSpec<T>) {
         },
         async func(this: void, flags: GetFlagValues, email: string) {
           await runCommand(async () => {
-            const manager = new AccountManager();
+            const manager = await AccountManager.create();
             const results = await manager.runAcrossAccounts(
               (client) => getOne(client, email),
               flags.account,
