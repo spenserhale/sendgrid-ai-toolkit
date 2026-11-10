@@ -1,0 +1,3 @@
+# OS keychain credential storage
+
+Accepted 2026-11-09. Use Bun.secrets with service sendgrid-toolkit and entry names SENDGRID_API_KEY and SENDGRID_ACCOUNTS. The latter protects the complete existing account JSON, including every account API key. This avoids maintaining a plaintext credential registry. Environment and nearest .env override keychain; user configuration follows it. No plaintext fallback. Keychain failures are reported without breaking explicitly configured credentials. SDK synchronous APIs remain available; async factories enable keychain lookup. Auth writes only from explicit stdin or a hidden terminal prompt. MCP exposes no credential mutation tools.
