@@ -1,6 +1,6 @@
 import type { FastMCP } from "fastmcp";
 import { z } from "zod";
-import { loadConfig, redactedConfig, type LoadConfigOptions } from "@sendgrid-toolkit/sdk";
+import { loadConfig, redactedConfig, type LoadConfigOptions } from "@sendgrid-toolkit/sdk-ma";
 import { READ_ONLY, respond } from "../lib/respond.js";
 export async function listAccountStatus(options: LoadConfigOptions = {}) {
   return redactedConfig(await loadConfig(options));

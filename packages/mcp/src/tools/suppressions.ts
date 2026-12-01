@@ -4,7 +4,7 @@ import {
   AccountManager,
   type SendgridClient,
   type SuppressionListParams,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
 import {
   READ_ONLY,
   DESTRUCTIVE,

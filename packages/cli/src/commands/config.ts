@@ -1,5 +1,5 @@
 import { buildCommand } from "@stricli/core";
-import { loadConfig, redactedConfig } from "@sendgrid-toolkit/sdk";
+import { loadConfig, redactedConfig } from "@sendgrid-toolkit/sdk-ma";
 import { formatFlags, type FormatFlagValues } from "../lib/flags.js";
 import { emit } from "../lib/output.js";
 import { runCommand } from "../lib/errors.js";

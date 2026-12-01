@@ -1,5 +1,5 @@
 import { buildCommand, buildRouteMap } from "@stricli/core";
-import { AccountManager } from "@sendgrid-toolkit/sdk";
+import { AccountManager } from "@sendgrid-toolkit/sdk-ma";
 import {
   accountFlag,
   dryRunFlag,

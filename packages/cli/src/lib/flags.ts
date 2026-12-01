@@ -1,4 +1,4 @@
-import { DEFAULT_ACTIVITY_DAYS } from "@sendgrid-toolkit/sdk";
+import { DEFAULT_ACTIVITY_DAYS } from "@sendgrid-toolkit/sdk-ma";
 import { OUTPUT_FORMATS } from "./output.js";
 
 export const formatFlags = {

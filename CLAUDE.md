@@ -9,6 +9,15 @@ Deliverability **diagnosis and remediation across several SendGrid accounts** (o
 not send mail. The headline surfaces are `diagnose` / `diagnose_email` (investigate one address
 everywhere) and `clear` / `clear_suppressions` (remove it from every suppression list it is on).
 
+## Package layers
+
+`packages/sdk` is single-account: its main entry depends only on `zod` and runs anywhere. Node and Bun
+code goes in `packages/sdk/src/node` (`@sendgrid-toolkit/sdk/node`). `packages/sdk-ma` adds accounts and
+fan-out and uses only the public entries of `sdk`; `sdk` never imports it. CLI and MCP use `sdk-ma`.
+Write a new operation against one `SendgridClient` in `sdk` first.
+`packages/sdk/tests/boundaries.test.ts` enforces the import rules. See
+`docs/decisions/0002-layer-single-and-multi-account-packages.md`.
+
 ## SendGrid quirks that shape the code
 
 - **Email Activity is an add-on.** `GET /v3/messages` needs the paid Email Activity History add-on and
@@ -24,7 +33,7 @@ everywhere) and `clear` / `clear_suppressions` (remove it from every suppression
   per account, which is why it is preferred over the single-group delete for multi-account use.
 - **Bounce `created` may be a number or a string** depending on endpoint version; the schema accepts both.
 
-## Safety rules (enforced in `AccountManager.resolveScope`)
+## Safety rules (enforced in `AccountManager.resolveScope`, `packages/sdk-ma`)
 
 - Destructive operations require `account` **or** `allAccounts: true`. Omitting both throws
   `E_VALIDATION`. Do not add a default.
@@ -69,7 +78,7 @@ and `lint-vocab.ts` all consume it. Give every positional a `placeholder` and ev
 
 ## Releasing
 
-Bump `version` in the three `packages/*/package.json`, commit, tag `vX.Y.Z`, push the tag.
+Bump `version` in all four `packages/*/package.json` (they stay in lockstep), commit, tag `vX.Y.Z`, push the tag.
 `.github/workflows/release.yml` compiles binaries and publishes the GitHub Release consumed by
 `scripts/install.sh` and `sendgrid upgrade`. Do not run `bun build --compile` locally on Apple
 Silicon (hangs); use `bun run build` for a JS bundle smoke test.

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { AccountManager } from "../src/account-manager.js";
-import { SendgridError } from "../src/errors.js";
-import { mockFetch, type MockFetchHandle } from "./helpers/mock-fetch.js";
+import { SendgridError } from "@sendgrid-toolkit/sdk";
+import { mockFetch, type MockFetchHandle } from "../../sdk/tests/helpers/mock-fetch.js";
 
 const ACCOUNTS = [
   { name: "alpha", apiKey: "SG.a", baseUrl: "https://alpha.test" },

@@ -1,5 +1,6 @@
 import { encode } from "@toon-format/toon";
-import { SendgridError, resolveConfiguredOutput } from "@sendgrid-toolkit/sdk";
+import { SendgridError } from "@sendgrid-toolkit/sdk-ma";
+import { resolveConfiguredOutput } from "@sendgrid-toolkit/sdk/node";
 
 /**
  * Output formats:

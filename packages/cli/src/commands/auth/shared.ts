@@ -1,4 +1,4 @@
-import { VENDOR_IDS } from "@sendgrid-toolkit/sdk";
+import { VENDOR_IDS } from "@sendgrid-toolkit/sdk-ma";
 
 export const vendorPositional = {
   kind: "tuple",

@@ -1,6 +1,7 @@
 import { encode } from "@toon-format/toon";
 import { z } from "zod";
-import { AccountManager, resolveConfiguredOutput, type AccountScope } from "@sendgrid-toolkit/sdk";
+import { AccountManager, type AccountScope } from "@sendgrid-toolkit/sdk-ma";
+import { resolveConfiguredOutput } from "@sendgrid-toolkit/sdk/node";
 
 /**
  * MCP tools return structured data as a string. Default is JSON; set

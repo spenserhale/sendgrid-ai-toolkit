@@ -1,18 +1,6 @@
 export { SendgridClient } from "./client.js";
 export { diagnoseEmail, type DiagnoseEmailOptions } from "./diagnose.js";
 export { clearSuppressions, type ClearSuppressionsOptions } from "./clear.js";
-export { AccountManager, type ClearOptions, type DiagnoseOptions } from "./account-manager.js";
-export {
-  ENVIRONMENT,
-  loadConfig,
-  redactedConfig,
-  resolveAccounts,
-  resolveStoredConfig,
-  type LoadConfigOptions,
-  type ResolvedConfig,
-} from "./config.js";
-export * from "./credentials.js";
-export * from "./node/index.js";
 export {
   buildActivityQuery,
   quoteActivityValue,
@@ -34,8 +22,6 @@ export {
 } from "./errors.js";
 export type {
   SendgridConfig,
-  AccountConfig,
-  AccountScope,
   EmailMessage,
   MessageDetail,
   Block,
@@ -47,15 +33,12 @@ export type {
   AsmSuppression,
   SuppressionListParams,
   SuppressionList,
-  MultiAccountResult,
   DiagnoseSource,
   DiagnoseSourceError,
   Diagnosis,
-  DiagnoseReport,
   ClearAction,
   ClearActionStatus,
   ClearResult,
-  ClearReport,
   ErrorResponse,
 } from "./types.js";
 export {
@@ -63,8 +46,6 @@ export {
   DEFAULT_TIMEOUT_MS,
   SUPPRESSION_LISTS,
   SendgridConfigSchema,
-  AccountConfigSchema,
-  AccountsConfigSchema,
   EmailMessageSchema,
   MessageEventSchema,
   MessageDetailSchema,

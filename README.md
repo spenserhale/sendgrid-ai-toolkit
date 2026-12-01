@@ -59,11 +59,12 @@ For a machine-readable schema at runtime, run `sendgrid agent-context`.
 
 ## Packages
 
-| Package                                   | Description                                                    |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| [`@sendgrid-toolkit/sdk`](./packages/sdk) | Typed client, multi-account fan-out, diagnose/clear composites |
-| [`@sendgrid-toolkit/cli`](./packages/cli) | `sendgrid` CLI (Stricli), text/JSON/TOON output                |
-| [`@sendgrid-toolkit/mcp`](./packages/mcp) | MCP server for AI assistants (FastMCP, stdio)                  |
+| Package                                         | Description                                             |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| [`@sendgrid-toolkit/sdk`](./packages/sdk)       | Typed client for one account, diagnose/clear composites |
+| [`@sendgrid-toolkit/sdk-ma`](./packages/sdk-ma) | Multi-account fan-out over the SDK                      |
+| [`@sendgrid-toolkit/cli`](./packages/cli)       | `sendgrid` CLI (Stricli), text/JSON/TOON output         |
+| [`@sendgrid-toolkit/mcp`](./packages/mcp)       | MCP server for AI assistants (FastMCP, stdio)           |
 
 ## Getting started
 
@@ -125,14 +126,17 @@ contract, and Claude Desktop setup. Headline tools: `diagnose_email` and `clear_
 ## Architecture
 
 ```
-packages/sdk/     <-- Types, API client, AccountManager (fan-out, diagnose, clear)
+packages/sdk/     <-- Types, API client, diagnose, clear (one account)
+    ^
+    |
+packages/sdk-ma/  <-- AccountManager: fan-out, scope rule, account config
     ^       ^
     |       |
 packages/cli/   packages/mcp/
     (Stricli)    (FastMCP)
 ```
 
-Both consumers are thin: all SendGrid knowledge lives in the SDK. `AccountManager.runAcrossAccounts`
+Both consumers are thin: all SendGrid knowledge lives in the SDK packages. `AccountManager.runAcrossAccounts`
 uses `Promise.allSettled`, so one revoked key yields a structured per-account error rather than
 failing the call.
 
@@ -163,4 +167,4 @@ GitHub Release that `scripts/install.sh` and `sendgrid upgrade` consume.
 
 ## OS keychain credentials
 
-Store a single key with `sendgrid auth set default`, or protect every account's key by piping the complete SENDGRID_ACCOUNTS JSON to `sendgrid auth set accounts --stdin`. Use `auth list`, `auth migrate --dry-run`, and `config show` to inspect state without exposing secrets. The service is `sendgrid-toolkit`; Bun 1.3+ is required for lookup. CLI and MCP load credentials on each operation. MCP needs no env block: use `bun --no-env-file run /abs/path/packages/mcp/src/index.ts`. SDK callers use `await loadConfig()` or `await AccountManager.create()`; existing synchronous APIs remain available. See the repository's `docs/guides/configuration.md` and `docs/guides/security.md` for precedence, migration, and platform details.
+Store a single key with `sendgrid auth set default`, or protect every account's key by piping the complete SENDGRID_ACCOUNTS JSON to `sendgrid auth set accounts --stdin`. Use `auth list`, `auth migrate --dry-run`, and `config show` to inspect state without exposing secrets. The service is `sendgrid-toolkit`; Bun 1.3+ is required for lookup. CLI and MCP load credentials on each operation. MCP needs no env block: use `bun --no-env-file run /abs/path/packages/mcp/src/index.ts`. `@sendgrid-toolkit/sdk-ma` callers use `await loadConfig()` or `await AccountManager.create()`; existing synchronous APIs remain available. See the repository's `docs/guides/configuration.md` and `docs/guides/security.md` for precedence, migration, and platform details.

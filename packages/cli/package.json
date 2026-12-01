@@ -7,6 +7,7 @@
   "type": "module",
   "dependencies": {
     "@sendgrid-toolkit/sdk": "workspace:*",
+    "@sendgrid-toolkit/sdk-ma": "workspace:*",
     "@stricli/core": "^1.0.0",
     "@toon-format/toon": "^4.1.1"
   }

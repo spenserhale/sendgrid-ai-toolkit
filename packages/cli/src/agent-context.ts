@@ -1,4 +1,4 @@
-import { ENVIRONMENT, ErrorCode, EXIT_CODES } from "@sendgrid-toolkit/sdk";
+import { ENVIRONMENT, ErrorCode, EXIT_CODES } from "@sendgrid-toolkit/sdk-ma";
 import { describeTree, type CommandTree } from "./lib/introspect.js";
 import { OUTPUT_FORMATS } from "./lib/output.js";
 import { CLI_NAME, CLI_VERSION } from "./version.js";

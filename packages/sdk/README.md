@@ -1,5 +1,29 @@
 # SendGrid SDK
 
-## OS keychain credentials
+Typed SendGrid deliverability client for **one account**: suppression lists, unsubscribe groups, Email Activity, and two composites. It does not send mail. For several accounts, use [`@sendgrid-toolkit/sdk-ma`](../sdk-ma).
 
-Store a single key with `sendgrid auth set default`, or protect every account's key by piping the complete SENDGRID_ACCOUNTS JSON to `sendgrid auth set accounts --stdin`. Use `auth list`, `auth migrate --dry-run`, and `config show` to inspect state without exposing secrets. The service is `sendgrid-toolkit`; Bun 1.3+ is required for lookup. CLI and MCP load credentials on each operation. MCP needs no env block: use `bun --no-env-file run /abs/path/packages/mcp/src/index.ts`. SDK callers use `await loadConfig()` or `await AccountManager.create()`; existing synchronous APIs remain available. See the repository's `docs/guides/configuration.md` and `docs/guides/security.md` for precedence, migration, and platform details.
+The main entry depends only on `zod` and runs anywhere `fetch` exists.
+
+```ts
+import { SendgridClient, clearSuppressions, diagnoseEmail } from "@sendgrid-toolkit/sdk";
+
+const client = new SendgridClient({ apiKey });
+
+const diagnosis = await diagnoseEmail(client, "someone@example.com");
+// diagnosis.errors lists sources that could not be checked: unknown, not clean.
+
+await clearSuppressions(client, "someone@example.com", { dryRun: true }); // preview
+await clearSuppressions(client, "someone@example.com"); // delete where present
+```
+
+## Credentials on Node or Bun
+
+`@sendgrid-toolkit/sdk/node` reads process environment, the nearest `.env`, the OS keychain (Bun 1.3+), and the user config file, in that order.
+
+```ts
+import { resolveCredentials } from "@sendgrid-toolkit/sdk/node";
+
+const { values } = await resolveCredentials(["SENDGRID_API_KEY"]);
+```
+
+The synchronous `resolveConfig()` reads environment and `.env` only. See the repository's `docs/guides/configuration.md` and `docs/guides/security.md` for precedence, migration, and platform details.

@@ -5,7 +5,7 @@ import {
   SendgridError,
   buildActivityQuery,
   DEFAULT_ACTIVITY_DAYS,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
 import { READ_ONLY, accountParam, respond } from "../lib/respond.js";
 
 export function registerMessageTools(server: FastMCP) {

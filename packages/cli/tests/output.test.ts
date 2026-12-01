@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { renderOutput, resolveFormat } from "../src/lib/output.js";
 import { exitCodeForResults, formatError } from "../src/lib/errors.js";
-import { SendgridError, SendgridRateLimitError } from "@sendgrid-toolkit/sdk";
+import { SendgridError, SendgridRateLimitError } from "@sendgrid-toolkit/sdk-ma";
 
 const none = { format: undefined, text: false, json: false, toon: false } as const;
 

@@ -2,7 +2,7 @@ import {
   AccountManager,
   type MultiAccountResult,
   type SendgridClient,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
 import type { FormatFlagValues, ScopeFlagValues } from "./flags.js";
 import { emit } from "./output.js";
 import { accountValue } from "./text.js";

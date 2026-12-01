@@ -5,7 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { EXIT_CODES } from "@sendgrid-toolkit/sdk";
+import { EXIT_CODES } from "@sendgrid-toolkit/sdk-ma";
 import { app } from "../src/app.js";
 import { buildAgentContext, REPO } from "../src/agent-context.js";
 import { flattenCommands, type CommandDescription } from "../src/lib/introspect.js";

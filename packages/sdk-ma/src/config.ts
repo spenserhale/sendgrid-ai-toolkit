@@ -1,5 +1,4 @@
-import { CREDENTIAL_KEYS } from "./credentials.js";
-import { SendgridError } from "./errors.js";
+import { DEFAULT_BASE_URL, DEFAULT_TIMEOUT_MS, SendgridError } from "@sendgrid-toolkit/sdk";
 import {
   loadEnv,
   outranks,
@@ -10,13 +9,9 @@ import {
   type Env,
   type KeychainState,
   type ResolvedCredentials,
-} from "./node/index.js";
-import {
-  AccountsConfigSchema,
-  DEFAULT_BASE_URL,
-  DEFAULT_TIMEOUT_MS,
-  type AccountConfig,
-} from "./types.js";
+} from "@sendgrid-toolkit/sdk/node";
+import { CREDENTIAL_KEYS } from "./credentials.js";
+import { AccountsConfigSchema, type AccountConfig } from "./types.js";
 
 /**
  * Environment variables read by the toolkit. Documented here so the CLI's

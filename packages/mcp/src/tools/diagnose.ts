@@ -1,6 +1,6 @@
 import type { FastMCP } from "fastmcp";
 import { z } from "zod";
-import { AccountManager, SUPPRESSION_LISTS, DEFAULT_ACTIVITY_DAYS } from "@sendgrid-toolkit/sdk";
+import { AccountManager, SUPPRESSION_LISTS, DEFAULT_ACTIVITY_DAYS } from "@sendgrid-toolkit/sdk-ma";
 import { READ_ONLY, DESTRUCTIVE, accountParam, respond, scopeParams } from "../lib/respond.js";
 
 export function registerDiagnoseTools(server: FastMCP) {

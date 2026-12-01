@@ -1,5 +1,6 @@
 import { buildCommand } from "@stricli/core";
-import { bunSecretStore, SendgridError } from "@sendgrid-toolkit/sdk";
+import { SendgridError } from "@sendgrid-toolkit/sdk-ma";
+import { bunSecretStore } from "@sendgrid-toolkit/sdk/node";
 import { deleteCredentials, parseVendorId, selectCredentialKeys } from "../../lib/auth.js";
 import { runCommand } from "../../lib/errors.js";
 import { formatFlags, type FormatFlagValues } from "../../lib/flags.js";

@@ -6,7 +6,7 @@ import type {
   EmailMessage,
   Diagnosis,
   DiagnoseSourceError,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
 
 // ---------------------------------------------------------------------------
 // shared

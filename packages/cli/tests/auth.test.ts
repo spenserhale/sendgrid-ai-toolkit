@@ -8,7 +8,8 @@ import {
   migrateCredentials,
   deleteCredentials,
 } from "../src/lib/auth.js";
-import { resolveStoredConfig, type SecretStore } from "@sendgrid-toolkit/sdk";
+import { resolveStoredConfig } from "@sendgrid-toolkit/sdk-ma";
+import { type SecretStore } from "@sendgrid-toolkit/sdk/node";
 function setup() {
   const values: Record<string, string> = {};
   const store: SecretStore = {

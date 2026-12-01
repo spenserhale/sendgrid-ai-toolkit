@@ -1,19 +1,24 @@
-import { DEFAULT_ACTIVITY_DAYS } from "./activity.js";
-import { clearSuppressions, type ClearSuppressionsOptions } from "./clear.js";
-import { SendgridClient } from "./client.js";
+import {
+  clearSuppressions,
+  DEFAULT_ACTIVITY_DAYS,
+  DEFAULT_BASE_URL,
+  diagnoseEmail,
+  SendgridClient,
+  SendgridError,
+  serializeError,
+  type ClearResult,
+  type ClearSuppressionsOptions,
+  type DiagnoseEmailOptions,
+  type Diagnosis,
+} from "@sendgrid-toolkit/sdk";
 import { loadConfig, resolveAccounts } from "./config.js";
-import { diagnoseEmail, type DiagnoseEmailOptions } from "./diagnose.js";
-import { SendgridError, serializeError } from "./errors.js";
 import type {
   AccountConfig,
   AccountScope,
   ClearReport,
-  ClearResult,
   DiagnoseReport,
-  Diagnosis,
   MultiAccountResult,
 } from "./types.js";
-import { DEFAULT_BASE_URL } from "./types.js";
 
 export interface DiagnoseOptions extends DiagnoseEmailOptions {
   /** Restrict to one account by name (default: all). */

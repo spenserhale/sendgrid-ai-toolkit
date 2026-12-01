@@ -1,5 +1,5 @@
 import { buildCommand } from "@stricli/core";
-import { AccountManager, SendgridError, buildActivityQuery } from "@sendgrid-toolkit/sdk";
+import { AccountManager, SendgridError, buildActivityQuery } from "@sendgrid-toolkit/sdk-ma";
 import {
   accountFlag,
   daysFlag,

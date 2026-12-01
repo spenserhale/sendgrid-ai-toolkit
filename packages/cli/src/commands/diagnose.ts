@@ -1,5 +1,5 @@
 import { buildCommand } from "@stricli/core";
-import { AccountManager } from "@sendgrid-toolkit/sdk";
+import { AccountManager } from "@sendgrid-toolkit/sdk-ma";
 import { accountFlag, daysFlag, formatFlags, type FormatFlagValues } from "../lib/flags.js";
 import { emit } from "../lib/output.js";
 import { runCommand, exitIfAllFailed } from "../lib/errors.js";

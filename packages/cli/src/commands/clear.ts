@@ -1,5 +1,5 @@
 import { buildCommand } from "@stricli/core";
-import { AccountManager, SUPPRESSION_LISTS, type SuppressionList } from "@sendgrid-toolkit/sdk";
+import { AccountManager, SUPPRESSION_LISTS, type SuppressionList } from "@sendgrid-toolkit/sdk-ma";
 import {
   dryRunFlag,
   formatFlags,

@@ -2,7 +2,7 @@ import {
   isSendgridError,
   type MultiAccountResult,
   type SendgridError,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
 
 export interface FormattedError {
   text: string;

@@ -39,7 +39,7 @@ Migration copies credentials actively sourced from `.env` or the user config fil
 
 The optional JSON file defaults to `~/.config/sendgrid-toolkit/config.json` (or `$XDG_CONFIG_HOME/sendgrid-toolkit/config.json`). Override with `SENDGRID_CONFIG_FILE`. It maps environment names to string values, such as `{"SENDGRID_API_KEY":"..."}`. This file is plaintext; prefer the keychain.
 
-Set `SENDGRID_KEYCHAIN=0` (also `false`, `no`, or `off`) in process environment or nearest `.env` to skip lookup. SDK callers may pass `secretStore: null`. SDK `loadConfig()` returns accounts, credential sources, and `keychain.status` (`ok`, `disabled`, or `unavailable`). `AccountManager.create()` uses it; synchronous constructors and resolvers remain compatible for explicitly supplied credentials. Node consumers receive unavailable status and continue with other sources.
+Set `SENDGRID_KEYCHAIN=0` (also `false`, `no`, or `off`) in process environment or nearest `.env` to skip lookup. `@sendgrid-toolkit/sdk-ma` callers may pass `secretStore: null`. Its `loadConfig()` returns accounts, credential sources, and `keychain.status` (`ok`, `disabled`, or `unavailable`). `AccountManager.create()` uses it; synchronous constructors and resolvers remain compatible for explicitly supplied credentials. Node consumers receive unavailable status and continue with other sources.
 
 ## MCP setup
 

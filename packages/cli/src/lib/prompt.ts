@@ -1,4 +1,4 @@
-import { SendgridError } from "@sendgrid-toolkit/sdk";
+import { SendgridError } from "@sendgrid-toolkit/sdk-ma";
 
 export function stdinIsInteractive(): boolean {
   return Boolean(process.stdin.isTTY && typeof process.stdin.setRawMode === "function");

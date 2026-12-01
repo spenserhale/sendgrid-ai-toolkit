@@ -5,6 +5,7 @@
   "main": "src/index.ts",
   "dependencies": {
     "@sendgrid-toolkit/sdk": "workspace:*",
+    "@sendgrid-toolkit/sdk-ma": "workspace:*",
     "@toon-format/toon": "^4.1.1",
     "fastmcp": "^3.0.0",
     "zod": "^3.24.0"

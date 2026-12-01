@@ -3,7 +3,7 @@ import {
   AccountManager,
   type SendgridClient,
   type SuppressionListParams,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
 import {
   accountFlag,
   emailFilterFlag,

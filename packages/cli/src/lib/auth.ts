@@ -5,10 +5,10 @@ import {
   vendorCredentialKeys,
   vendorForCredentialKey,
   type ResolvedConfig,
-  type SecretStore,
   resolveAccounts,
   type VendorId,
-} from "@sendgrid-toolkit/sdk";
+} from "@sendgrid-toolkit/sdk-ma";
+import { type SecretStore } from "@sendgrid-toolkit/sdk/node";
 
 export function parseVendorId(raw: string): VendorId {
   const value = raw.trim().toLowerCase();
