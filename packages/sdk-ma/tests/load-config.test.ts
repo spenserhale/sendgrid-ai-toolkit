@@ -83,3 +83,25 @@ it("reports unavailable store and retains config fallback", async () => {
   });
   expect(explicit.accounts[0]?.apiKey).toBe("env");
 });
+it("SENDGRID_API_KEY wins only from a strictly higher source than SENDGRID_ACCOUNTS", async () => {
+  const s = setup();
+  const file = join(s.cwd, "config.json");
+  const accounts = '[{"name":"brand-a","apiKey":"a-secret"}]';
+  writeFileSync(file, JSON.stringify({ SENDGRID_ACCOUNTS: accounts }));
+  const names = async (env: Record<string, string>) =>
+    (await loadConfig({ ...s, env, configFile: file, secretStore: s.store })).accounts.map(
+      (a) => a.name,
+    );
+  expect(await names({ SENDGRID_API_KEY: "env-secret" })).toEqual(["default"]);
+  expect(await names({ SENDGRID_API_KEY: "env-secret", SENDGRID_ACCOUNTS: accounts })).toEqual([
+    "brand-a",
+  ]);
+});
+it("passes base URL and timeout settings to accounts", async () => {
+  const s = setup();
+  const env = { SENDGRID_BASE_URL: "https://eu.test", SENDGRID_TIMEOUT_MS: "5000" };
+  const { accounts } = await loadConfig({ ...s, env, secretStore: s.store });
+  expect(accounts).toMatchObject([
+    { name: "default", apiKey: "stored-secret", baseUrl: "https://eu.test", timeoutMs: 5000 },
+  ]);
+});

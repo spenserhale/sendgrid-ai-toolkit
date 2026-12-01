@@ -79,6 +79,109 @@ it("returns non-credential settings from the merged layers", async () => {
   expect(result.sources.SENDGRID_API_KEY).toBe("missing");
 });
 
+/** Write a user config file that sets SENDGRID_API_KEY to `key`. */
+function writeConfig(cwd: string, name: string, key: string): string {
+  const path = join(cwd, name);
+  writeFileSync(path, JSON.stringify({ SENDGRID_API_KEY: key }));
+  return path;
+}
+
+it("falls back to the user config file after the keychain", async () => {
+  const { reads, options } = setup();
+  const configFile = writeConfig(options.cwd, "config.json", "SG.config");
+
+  const result = await resolveCredentials(["SENDGRID_API_KEY"], { ...options, configFile });
+
+  expect(reads).toEqual(["SENDGRID_API_KEY"]);
+  expect(result.values.SENDGRID_API_KEY).toBe("SG.config");
+  expect(result.sources.SENDGRID_API_KEY).toBe(`config:${configFile}`);
+});
+
+it("finds the config file through the environment, then .env", async () => {
+  const { options } = setup();
+  const fromFile = writeConfig(options.cwd, "file.json", "SG.file");
+  const fromEnv = writeConfig(options.cwd, "env.json", "SG.env");
+  writeFileSync(join(options.cwd, ".env"), `SENDGRID_CONFIG_FILE=${fromFile}`);
+  const resolveWith = (env: Record<string, string>) =>
+    resolveCredentials(["SENDGRID_API_KEY"], { ...options, configFile: undefined, env });
+
+  expect((await resolveWith({})).values.SENDGRID_API_KEY).toBe("SG.file");
+  expect((await resolveWith({ SENDGRID_CONFIG_FILE: fromEnv })).values.SENDGRID_API_KEY).toBe(
+    "SG.env",
+  );
+});
+
+it("rejects a config file that is not JSON", async () => {
+  const { options } = setup();
+  const configFile = join(options.cwd, "config.json");
+  writeFileSync(configFile, "{bad");
+
+  await expect(
+    resolveCredentials(["SENDGRID_API_KEY"], { ...options, configFile }),
+  ).rejects.toMatchObject({ code: "E_CONFIG" });
+});
+
+it.each(["0", "false", "no", "off", " OFF "])(
+  "SENDGRID_KEYCHAIN=%j disables lookup",
+  async (value) => {
+    const { reads, options } = setup({ SENDGRID_API_KEY: "SG.x" });
+
+    const result = await resolveCredentials(["SENDGRID_API_KEY"], {
+      ...options,
+      env: { SENDGRID_KEYCHAIN: value },
+    });
+
+    expect(reads).toEqual([]);
+    expect(result.keychain).toEqual({ status: "disabled" });
+    expect(result.sources.SENDGRID_API_KEY).toBe("missing");
+  },
+);
+
+it("SENDGRID_KEYCHAIN=1 leaves lookup on", async () => {
+  const { reads, options } = setup({ SENDGRID_API_KEY: "SG.x" });
+
+  await resolveCredentials(["SENDGRID_API_KEY"], { ...options, env: { SENDGRID_KEYCHAIN: "1" } });
+
+  expect(reads).toEqual(["SENDGRID_API_KEY"]);
+});
+
+it("a null secretStore disables lookup", async () => {
+  const { options } = setup();
+
+  const result = await resolveCredentials(["SENDGRID_API_KEY"], { ...options, secretStore: null });
+
+  expect(result.keychain).toEqual({ status: "disabled" });
+});
+
+it("reports a failing keychain and keeps the other sources", async () => {
+  const { options } = setup();
+  const configFile = writeConfig(options.cwd, "config.json", "SG.config");
+  options.secretStore.get = async () => {
+    throw new Error("locked");
+  };
+
+  const result = await resolveCredentials(["SENDGRID_API_KEY"], { ...options, configFile });
+
+  expect(result.keychain).toEqual({ status: "unavailable", error: "Error: locked" });
+  expect(result.values.SENDGRID_API_KEY).toBe("SG.config");
+});
+
+it("an empty environment value does not hide a lower source", async () => {
+  const { options } = setup();
+  writeFileSync(
+    join(options.cwd, ".env"),
+    "SENDGRID_API_KEY=SG.file\nSENDGRID_BASE_URL=https://file.test",
+  );
+
+  const result = await resolveCredentials(["SENDGRID_API_KEY"], {
+    ...options,
+    env: { SENDGRID_API_KEY: "", SENDGRID_BASE_URL: "" },
+  });
+
+  expect(result.values.SENDGRID_API_KEY).toBe("SG.file");
+  expect(result.settings.SENDGRID_BASE_URL).toBe("https://file.test");
+});
+
 it.each(["toString", "constructor", "__proto__"])(
   "reports %s as missing instead of an object built-in",
   async (name) => {

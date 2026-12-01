@@ -44,16 +44,46 @@ it("returns one client's diagnosis without an account wrapper", async () => {
   });
 });
 
-it("bounds the activity query to 30 days by default", async () => {
+it.each([
+  ["30 days by default", {}, 30],
+  ["the requested days", { days: 7 }, 7],
+])("bounds the activity query to %s", async (_label, options, days) => {
   fetchMock = mockFetch();
   routes(fetchMock, { body: { messages: [] } });
 
-  await diagnoseEmail(client, "x@y.com");
+  await diagnoseEmail(client, "x@y.com", options);
 
   const call = fetchMock.calls.find((c) => c.url.includes("/v3/messages?"));
   const query = new URL(call!.url).searchParams.get("query")!;
   const [start, end] = [...query.matchAll(/TIMESTAMP "([^"]+)"/g)].map((m) => Date.parse(m[1]!));
-  expect(end! - start!).toBe(30 * 86_400_000);
+  expect(end! - start!).toBe(days * 86_400_000);
+});
+
+it("checks every suppression source", async () => {
+  fetchMock = mockFetch();
+  const row = { email: "x@y.com", created: 1, reason: "r" };
+  fetchMock.route("/v3/messages", { body: { messages: [] } }, "GET");
+  for (const list of ["blocks", "bounces", "spam_reports", "invalid_emails"]) {
+    fetchMock.route(`/v3/suppression/${list}`, { body: [row] }, "GET");
+  }
+  fetchMock.route("/v3/asm/suppressions/global/", { body: { recipient_email: "x@y.com" } }, "GET");
+  fetchMock.route(
+    /\/v3\/asm\/suppressions\/[^/]+$/,
+    { body: { suppressions: [{ id: 9, name: "News", suppressed: true }] } },
+    "GET",
+  );
+
+  const diagnosis = await diagnoseEmail(client, "x@y.com");
+
+  expect(diagnosis.errors).toEqual([]);
+  expect(diagnosis.summary.suppressedIn).toEqual([
+    "blocks",
+    "bounces",
+    "spamReports",
+    "invalidEmails",
+    "globalSuppression",
+    "unsubscribeGroups",
+  ]);
 });
 
 it("records a failed source as an error, not as empty", async () => {
