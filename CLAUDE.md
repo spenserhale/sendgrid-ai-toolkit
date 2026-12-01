@@ -76,5 +76,5 @@ Silicon (hangs); use `bun run build` for a JS bundle smoke test.
 
 ## Env loading
 
-`packages/sdk/src/env.ts` walks up from cwd to the nearest `.env` (no `dotenv`, no symlink postinstall).
+`packages/sdk/src/node/env.ts` walks up from cwd to the nearest `.env` (no `dotenv`, no symlink postinstall).
 This differs from other toolkits on purpose: the MCP server is launched from arbitrary cwd by clients.

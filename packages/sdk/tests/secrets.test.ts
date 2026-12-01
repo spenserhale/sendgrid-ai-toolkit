@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig, redactedConfig } from "../src/config.js";
-import { readKeychainValues, type SecretStore } from "../src/secrets.js";
+import { readKeychainValues, type SecretStore } from "../src/node/index.js";
 const dirs: string[] = [];
 function setup() {
   const cwd = mkdtempSync(join(tmpdir(), "sendgrid-secrets-"));

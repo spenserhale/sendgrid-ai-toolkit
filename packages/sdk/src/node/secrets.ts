@@ -1,4 +1,4 @@
-import { SendgridError } from "./errors.js";
+import { SendgridError } from "../errors.js";
 
 /** Service name every sendgrid-toolkit keychain entry is stored under. */
 export const KEYCHAIN_SERVICE = "sendgrid-toolkit";
@@ -13,20 +13,6 @@ export interface SecretStore {
   get(name: string): Promise<string | null>;
   set(name: string, value: string): Promise<void>;
   delete(name: string): Promise<boolean>;
-}
-
-export const CREDENTIAL_KEYS = ["SENDGRID_ACCOUNTS", "SENDGRID_API_KEY"] as const;
-export const VENDOR_IDS = ["accounts", "default"] as const;
-export type VendorId = (typeof VENDOR_IDS)[number];
-export function vendorCredentialKeys(id: VendorId): readonly string[] {
-  return [id === "accounts" ? "SENDGRID_ACCOUNTS" : "SENDGRID_API_KEY"];
-}
-export function vendorForCredentialKey(key: string): VendorId | undefined {
-  return key === "SENDGRID_ACCOUNTS"
-    ? "accounts"
-    : key === "SENDGRID_API_KEY"
-      ? "default"
-      : undefined;
 }
 
 interface BunSecretsApi {

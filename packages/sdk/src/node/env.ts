@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
+export type Env = Record<string, string | undefined>;
+
 /**
  * Find the nearest .env file by walking up from `startDir`.
  */

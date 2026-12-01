@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { resolveAccounts, resolveConfig } from "../src/config.js";
+import { resolveAccounts } from "../src/config.js";
+import { resolveConfig } from "../src/node/index.js";
 import { SendgridError } from "../src/errors.js";
 import { DEFAULT_BASE_URL, DEFAULT_TIMEOUT_MS } from "../src/types.js";
 

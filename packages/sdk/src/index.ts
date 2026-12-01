@@ -2,8 +2,17 @@ export { SendgridClient } from "./client.js";
 export { diagnoseEmail, type DiagnoseEmailOptions } from "./diagnose.js";
 export { clearSuppressions, type ClearSuppressionsOptions } from "./clear.js";
 export { AccountManager, type ClearOptions, type DiagnoseOptions } from "./account-manager.js";
-export { resolveConfig, resolveAccounts, ENVIRONMENT, type Env } from "./config.js";
-export { loadEnv } from "./env.js";
+export {
+  ENVIRONMENT,
+  loadConfig,
+  redactedConfig,
+  resolveAccounts,
+  resolveStoredConfig,
+  type LoadConfigOptions,
+  type ResolvedConfig,
+} from "./config.js";
+export * from "./credentials.js";
+export * from "./node/index.js";
 export {
   buildActivityQuery,
   quoteActivityValue,
@@ -69,14 +78,3 @@ export {
   SuppressionListParamsSchema,
   ErrorResponseSchema,
 } from "./types.js";
-
-export * from "./secrets.js";
-export {
-  loadConfig,
-  resolveStoredConfig,
-  redactedConfig,
-  type ResolvedConfig,
-  type LoadConfigOptions,
-} from "./config.js";
-
-export { resolveConfiguredOutput } from "./config.js";

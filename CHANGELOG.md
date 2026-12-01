@@ -5,6 +5,7 @@
 ### Added
 
 - SDK: `diagnoseEmail` and `clearSuppressions` work on one client without an account wrapper.
+- SDK: `@sendgrid-toolkit/sdk/node` entry with a credential resolver for any named credentials.
 
 ### Changed
 
