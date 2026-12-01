@@ -19,7 +19,7 @@
     "format": "vp format",
     "lint": "vp lint",
     "test": "vp test",
-    "typecheck": "tsc --noEmit -p packages/sdk/tsconfig.json && tsc --noEmit -p packages/sdk-ma/tsconfig.json && tsc --noEmit -p packages/cli/tsconfig.json && tsc --noEmit -p packages/mcp/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/sdk/tsconfig.main.json && tsc --noEmit -p packages/sdk/tsconfig.json && tsc --noEmit -p packages/sdk-ma/tsconfig.json && tsc --noEmit -p packages/cli/tsconfig.json && tsc --noEmit -p packages/mcp/tsconfig.json",
     "vocab-lint": "bun run packages/cli/scripts/lint-vocab.ts"
   },
   "devDependencies": {

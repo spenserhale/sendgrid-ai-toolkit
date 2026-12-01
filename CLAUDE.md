@@ -15,7 +15,8 @@ everywhere) and `clear` / `clear_suppressions` (remove it from every suppression
 code goes in `packages/sdk/src/node` (`@sendgrid-toolkit/sdk/node`). `packages/sdk-ma` adds accounts and
 fan-out and uses only the public entries of `sdk`; `sdk` never imports it. CLI and MCP use `sdk-ma`.
 Write a new operation against one `SendgridClient` in `sdk` first.
-`packages/sdk/tests/boundaries.test.ts` enforces the import rules. See
+`packages/sdk/tests/boundaries.test.ts` and `packages/sdk/tsconfig.main.json` (in `bun run typecheck`)
+enforce the import rules. See
 `docs/decisions/0002-layer-single-and-multi-account-packages.md`.
 
 ## SendGrid quirks that shape the code
