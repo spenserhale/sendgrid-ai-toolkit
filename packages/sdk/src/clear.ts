@@ -26,12 +26,14 @@ export async function clearSuppressions(
   email: string,
   options: ClearSuppressionsOptions = {},
 ): Promise<ClearResult> {
+  // Read before the first await: a caller may reuse `options` while lookups run.
+  const dryRun = options.dryRun ?? false;
   const wanted = new Set<SuppressionList>(options.lists ?? SUPPRESSION_LISTS);
   const found = await findSuppressions(client, email, wanted);
   const actions: ClearAction[] = [];
 
   for (const planned of found.actions) {
-    if (options.dryRun) {
+    if (dryRun) {
       actions.push({ ...planned, status: "would_remove" });
       continue;
     }

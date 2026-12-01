@@ -91,3 +91,26 @@ it("attempts nothing on a list it could not check", async () => {
   expect(result.errors).toMatchObject([{ source: "bounces", error: { code: "E_AUTH" } }]);
   expect(deletedPaths(fetchMock)).toEqual([]);
 });
+
+it("decides dry run when called, not when the lookups finish", async () => {
+  fetchMock = mockFetch();
+  routes(fetchMock);
+  const options = { dryRun: true };
+
+  const pending = clearSuppressions(client, "x@y.com", options);
+  options.dryRun = false;
+  const result = await pending;
+
+  expect(result.actions.map((a) => a.status)).toEqual(["would_remove", "would_remove"]);
+  expect(deletedPaths(fetchMock)).toEqual([]);
+});
+
+it("checks and deletes nothing when given an empty list selection", async () => {
+  fetchMock = mockFetch();
+  routes(fetchMock);
+
+  const result = await clearSuppressions(client, "x@y.com", { lists: [] });
+
+  expect(result).toEqual({ actions: [], errors: [] });
+  expect(fetchMock.calls).toEqual([]);
+});

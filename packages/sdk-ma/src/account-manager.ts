@@ -160,7 +160,8 @@ export class AccountManager {
    */
   async clearSuppressions(email: string, options: ClearOptions): Promise<ClearReport> {
     const target = this.resolveScope(options);
-    const { dryRun = false, lists } = options;
+    const dryRun = options.dryRun ?? false;
+    const { lists } = options;
     const accounts = await this.runAcrossAccounts<ClearResult>(
       (client) => clearSuppressions(client, email, { dryRun, lists }),
       target,

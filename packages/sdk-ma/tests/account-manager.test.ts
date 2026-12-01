@@ -234,6 +234,16 @@ describe("clearSuppressions", () => {
     ).rejects.toThrowError(/explicit target/);
   });
 
+  it("reports a null dryRun as false", async () => {
+    fetchMock = mockFetch();
+    cleanAccount(fetchMock, "alpha.test");
+    const report = await new AccountManager(ACCOUNTS).clearSuppressions("x@y.com", {
+      account: "alpha",
+      dryRun: null as unknown as boolean,
+    });
+    expect(report.dryRun).toBe(false);
+  });
+
   it("dry run plans removals and issues no DELETE", async () => {
     fetchMock = mockFetch();
     suppressedAlpha(fetchMock);
