@@ -4,7 +4,7 @@ import type {
   DiagnoseReport,
   ClearReport,
   EmailMessage,
-  AccountDiagnosis,
+  Diagnosis,
   DiagnoseSourceError,
 } from "@sendgrid-toolkit/sdk";
 
@@ -109,7 +109,7 @@ function countOrUnavailable(
   return `  ${label.padEnd(22)}${value}`;
 }
 
-function diagnosisBody(d: AccountDiagnosis): string[] {
+function diagnosisBody(d: Diagnosis): string[] {
   const lines: string[] = [];
   const verdict = d.summary.suppressed
     ? `SUPPRESSED (${d.summary.suppressedIn.join(", ")})`

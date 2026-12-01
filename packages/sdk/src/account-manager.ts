@@ -1,37 +1,26 @@
+import { DEFAULT_ACTIVITY_DAYS } from "./activity.js";
+import { clearSuppressions, type ClearSuppressionsOptions } from "./clear.js";
 import { SendgridClient } from "./client.js";
 import { loadConfig, resolveAccounts } from "./config.js";
+import { diagnoseEmail, type DiagnoseEmailOptions } from "./diagnose.js";
 import { SendgridError, serializeError } from "./errors.js";
 import type {
   AccountConfig,
   AccountScope,
-  MultiAccountResult,
-  AccountDiagnosis,
-  DiagnoseReport,
-  DiagnoseSourceError,
-  SuppressionList,
-  ClearAction,
   ClearReport,
-  AccountClearResult,
-  EmailMessage,
+  ClearResult,
+  DiagnoseReport,
+  Diagnosis,
+  MultiAccountResult,
 } from "./types.js";
 import { DEFAULT_BASE_URL } from "./types.js";
-import { buildActivityQuery, DEFAULT_ACTIVITY_DAYS } from "./activity.js";
 
-const DELIVERED_STATUSES = new Set(["delivered", "processed"]);
-
-export interface DiagnoseOptions {
+export interface DiagnoseOptions extends DiagnoseEmailOptions {
   /** Restrict to one account by name (default: all). */
   account?: string;
-  /** Email Activity look-back window in days (default 30; 0 = unbounded, slow). */
-  days?: number;
 }
 
-export interface ClearOptions extends AccountScope {
-  /** Report what would be removed without calling any DELETE endpoint. */
-  dryRun?: boolean;
-  /** Restrict to specific lists. Default: every list the address appears on. */
-  lists?: readonly SuppressionList[];
-}
+export interface ClearOptions extends AccountScope, ClearSuppressionsOptions {}
 
 export class AccountManager {
   static async create(): Promise<AccountManager> {
@@ -148,8 +137,8 @@ export class AccountManager {
    */
   async diagnose(email: string, options: DiagnoseOptions = {}): Promise<DiagnoseReport> {
     const days = options.days ?? DEFAULT_ACTIVITY_DAYS;
-    const accounts = await this.runAcrossAccounts<AccountDiagnosis>(
-      (client) => diagnoseAccount(client, email, days),
+    const accounts = await this.runAcrossAccounts<Diagnosis>(
+      (client) => diagnoseEmail(client, email, { days }),
       options.account,
     );
     return { email, activityWindowDays: days, accounts };
@@ -166,244 +155,11 @@ export class AccountManager {
    */
   async clearSuppressions(email: string, options: ClearOptions): Promise<ClearReport> {
     const target = this.resolveScope(options);
-    const dryRun = options.dryRun ?? false;
-    const wanted = new Set<SuppressionList>(
-      options.lists ?? [
-        "blocks",
-        "bounces",
-        "spamReports",
-        "invalidEmails",
-        "globalSuppression",
-        "unsubscribeGroups",
-      ],
+    const { dryRun = false, lists } = options;
+    const accounts = await this.runAcrossAccounts<ClearResult>(
+      (client) => clearSuppressions(client, email, { dryRun, lists }),
+      target,
     );
-
-    const accounts = await this.runAcrossAccounts<AccountClearResult>(async (client) => {
-      const found = await findSuppressions(client, email, wanted);
-      const actions: ClearAction[] = [];
-
-      for (const planned of found.actions) {
-        if (dryRun) {
-          actions.push({ ...planned, status: "would_remove" });
-          continue;
-        }
-        try {
-          await performRemoval(client, email, planned);
-          actions.push({ ...planned, status: "removed" });
-        } catch (err) {
-          actions.push({ ...planned, status: "failed", error: serializeError(err) });
-        }
-      }
-
-      return { actions, errors: found.errors };
-    }, target);
-
     return { email, dryRun, accounts };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// per-account helpers
-// ---------------------------------------------------------------------------
-
-type Settled<T> = { ok: true; value: T } | { ok: false; error: DiagnoseSourceError };
-
-async function settle<T>(
-  source: DiagnoseSourceError["source"],
-  promise: Promise<T>,
-): Promise<Settled<T>> {
-  try {
-    return { ok: true, value: await promise };
-  } catch (err) {
-    return { ok: false, error: { source, error: serializeError(err) } };
-  }
-}
-
-function valueOr<T>(result: Settled<T>, fallback: T, errors: DiagnoseSourceError[]): T {
-  if (result.ok) return result.value;
-  errors.push(result.error);
-  return fallback;
-}
-
-async function diagnoseAccount(
-  client: SendgridClient,
-  email: string,
-  days: number,
-): Promise<AccountDiagnosis> {
-  const activityQuery = buildActivityQuery({ toEmail: email, days });
-  const [messagesR, blocksR, bouncesR, spamR, invalidR, globalR, groupsR] = await Promise.all([
-    settle("messages", client.getMessages(activityQuery)),
-    settle("blocks", client.getBlocks({ email })),
-    settle("bounces", client.getBounces({ email })),
-    settle("spamReports", client.getSpamReports({ email })),
-    settle("invalidEmails", client.getInvalidEmails({ email })),
-    settle("globalSuppression", client.checkGlobalSuppression(email)),
-    settle("unsubscribeGroups", client.getUnsubscribedGroups(email)),
-  ]);
-
-  const errors: DiagnoseSourceError[] = [];
-  const messages = await enrichFailedMessages(client, valueOr(messagesR, [], errors));
-  const blocks = valueOr(blocksR, [], errors);
-  const bounces = valueOr(bouncesR, [], errors);
-  const spamReports = valueOr(spamR, [], errors);
-  const invalidEmails = valueOr(invalidR, [], errors);
-  const globalSuppression = valueOr(globalR, null, errors);
-  const unsubscribeGroups = valueOr(groupsR, [], errors);
-
-  const suppressedIn: SuppressionList[] = [];
-  if (blocks.length) suppressedIn.push("blocks");
-  if (bounces.length) suppressedIn.push("bounces");
-  if (spamReports.length) suppressedIn.push("spamReports");
-  if (invalidEmails.length) suppressedIn.push("invalidEmails");
-  if (globalSuppression) suppressedIn.push("globalSuppression");
-  if (unsubscribeGroups.length) suppressedIn.push("unsubscribeGroups");
-
-  return {
-    messages,
-    blocks,
-    bounces,
-    spamReports,
-    invalidEmails,
-    globalSuppression,
-    unsubscribeGroups,
-    errors,
-    summary: {
-      suppressed: suppressedIn.length > 0,
-      suppressedIn,
-      messagesAvailable: messagesR.ok,
-      messageCount: messages.length,
-      failedMessageCount: messages.filter((m) => !DELIVERED_STATUSES.has(m.status ?? "")).length,
-    },
-  };
-}
-
-/**
- * For non-delivered messages, fetch the detail to pull the failure reason from
- * the events array. Runs in parallel; a failed detail lookup leaves the message as-is.
- */
-async function enrichFailedMessages(
-  client: SendgridClient,
-  messages: EmailMessage[],
-): Promise<EmailMessage[]> {
-  const failed = messages
-    .map((m, i) => ({ m, i }))
-    .filter(({ m }) => !DELIVERED_STATUSES.has(m.status ?? "") && m.msg_id && !m.reason);
-  if (failed.length === 0) return messages;
-
-  const details = await Promise.allSettled(
-    failed.map(({ m }) => client.getMessageDetail(m.msg_id!)),
-  );
-
-  const enriched = [...messages];
-  details.forEach((detail, i) => {
-    if (detail.status !== "fulfilled") return;
-    const reason = detail.value.events?.find((e) => e.reason)?.reason;
-    if (!reason) return;
-    const idx = failed[i]!.i;
-    enriched[idx] = { ...enriched[idx]!, reason };
-  });
-  return enriched;
-}
-
-type PlannedAction = Omit<ClearAction, "status">;
-
-async function findSuppressions(
-  client: SendgridClient,
-  email: string,
-  wanted: Set<SuppressionList>,
-): Promise<{ actions: PlannedAction[]; errors: DiagnoseSourceError[] }> {
-  const checks: Array<Promise<Settled<PlannedAction[]>>> = [];
-
-  if (wanted.has("blocks")) {
-    checks.push(
-      settle(
-        "blocks",
-        client.getBlocks({ email }).then((r) => (r.length ? [{ list: "blocks" }] : [])),
-      ),
-    );
-  }
-  if (wanted.has("bounces")) {
-    checks.push(
-      settle(
-        "bounces",
-        client.getBounces({ email }).then((r) => (r.length ? [{ list: "bounces" }] : [])),
-      ),
-    );
-  }
-  if (wanted.has("spamReports")) {
-    checks.push(
-      settle(
-        "spamReports",
-        client.getSpamReports({ email }).then((r) => (r.length ? [{ list: "spamReports" }] : [])),
-      ),
-    );
-  }
-  if (wanted.has("invalidEmails")) {
-    checks.push(
-      settle(
-        "invalidEmails",
-        client
-          .getInvalidEmails({ email })
-          .then((r) => (r.length ? [{ list: "invalidEmails" }] : [])),
-      ),
-    );
-  }
-  if (wanted.has("globalSuppression")) {
-    checks.push(
-      settle(
-        "globalSuppression",
-        client
-          .checkGlobalSuppression(email)
-          .then((r) => (r ? [{ list: "globalSuppression" }] : [])),
-      ),
-    );
-  }
-  if (wanted.has("unsubscribeGroups")) {
-    checks.push(
-      settle(
-        "unsubscribeGroups",
-        client.getUnsubscribedGroups(email).then((groups) =>
-          groups.map((g) => ({
-            list: "unsubscribeGroups" as const,
-            groupId: g.id,
-            groupName: g.name,
-          })),
-        ),
-      ),
-    );
-  }
-
-  const errors: DiagnoseSourceError[] = [];
-  const actions: PlannedAction[] = [];
-  for (const result of await Promise.all(checks)) {
-    actions.push(...valueOr(result, [], errors));
-  }
-  return { actions, errors };
-}
-
-async function performRemoval(
-  client: SendgridClient,
-  email: string,
-  action: PlannedAction,
-): Promise<void> {
-  switch (action.list) {
-    case "blocks":
-      return client.deleteBlock(email);
-    case "bounces":
-      return client.deleteBounce(email);
-    case "spamReports":
-      return client.deleteSpamReport(email);
-    case "invalidEmails":
-      return client.deleteInvalidEmail(email);
-    case "globalSuppression":
-      return client.deleteGlobalSuppression(email);
-    case "unsubscribeGroups":
-      if (action.groupId === undefined) {
-        throw new SendgridError({
-          code: "E_VALIDATION",
-          message: "unsubscribeGroups removal requires a groupId",
-        });
-      }
-      return client.deleteUnsubscribeGroupSuppression(action.groupId, email);
   }
 }

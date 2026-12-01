@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- SDK: `diagnoseEmail` and `clearSuppressions` work on one client without an account wrapper.
+
+### Changed
+
+- SDK: `AccountDiagnosis` is now `Diagnosis` and `AccountClearResult` is now `ClearResult`. Fields are unchanged.
+
 ## 0.3.0
 
 ### Added

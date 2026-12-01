@@ -1,4 +1,6 @@
 export { SendgridClient } from "./client.js";
+export { diagnoseEmail, type DiagnoseEmailOptions } from "./diagnose.js";
+export { clearSuppressions, type ClearSuppressionsOptions } from "./clear.js";
 export { AccountManager, type ClearOptions, type DiagnoseOptions } from "./account-manager.js";
 export { resolveConfig, resolveAccounts, ENVIRONMENT, type Env } from "./config.js";
 export { loadEnv } from "./env.js";
@@ -39,11 +41,11 @@ export type {
   MultiAccountResult,
   DiagnoseSource,
   DiagnoseSourceError,
-  AccountDiagnosis,
+  Diagnosis,
   DiagnoseReport,
   ClearAction,
   ClearActionStatus,
-  AccountClearResult,
+  ClearResult,
   ClearReport,
   ErrorResponse,
 } from "./types.js";

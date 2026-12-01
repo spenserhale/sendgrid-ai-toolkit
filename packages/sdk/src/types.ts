@@ -210,13 +210,13 @@ export type SuppressionList = (typeof SUPPRESSION_LISTS)[number];
 
 export type DiagnoseSource = "messages" | SuppressionList;
 
-/** A per-source failure inside one account's diagnosis. */
+/** A per-source failure inside one diagnosis. */
 export type DiagnoseSourceError = {
   source: DiagnoseSource;
   error: SerializedError;
 };
 
-export type AccountDiagnosis = {
+export type Diagnosis = {
   /** Recent messages to this address. Empty when none, or when `errors` names `messages`. */
   messages: EmailMessage[];
   blocks: Block[];
@@ -229,7 +229,7 @@ export type AccountDiagnosis = {
   /** Sources that could not be queried. Consumers must treat these as "unknown", not "clean". */
   errors: DiagnoseSourceError[];
   summary: {
-    /** True when the address appears on at least one suppression list in this account. */
+    /** True when the address appears on at least one suppression list. */
     suppressed: boolean;
     /** Which lists the address appears on. */
     suppressedIn: SuppressionList[];
@@ -245,7 +245,7 @@ export type DiagnoseReport = {
   email: string;
   /** Look-back window applied to the Email Activity search (0 = unbounded). */
   activityWindowDays: number;
-  accounts: MultiAccountResult<AccountDiagnosis | null>[];
+  accounts: MultiAccountResult<Diagnosis | null>[];
 };
 
 // ---------------------------------------------------------------------------
@@ -263,7 +263,7 @@ export type ClearAction = {
   error?: SerializedError;
 };
 
-export type AccountClearResult = {
+export type ClearResult = {
   actions: ClearAction[];
   /** Lists that could not be checked; nothing was attempted for them. */
   errors: DiagnoseSourceError[];
@@ -272,7 +272,7 @@ export type AccountClearResult = {
 export type ClearReport = {
   email: string;
   dryRun: boolean;
-  accounts: MultiAccountResult<AccountClearResult | null>[];
+  accounts: MultiAccountResult<ClearResult | null>[];
 };
 
 // ---------------------------------------------------------------------------
