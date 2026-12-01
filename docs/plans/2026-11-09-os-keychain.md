@@ -28,4 +28,5 @@ No tests access the OS store. Manual dummy credential checks must avoid existing
 `bun test` cannot execute this project's existing vite-plus/test imports: it reports “Vitest failed to find the current suite.” Use the documented `bun run test` (vp test) runner instead. Tests inject stores and disable keychain lookup in subprocesses.
 
 ## Final verification
+
 106 tests pass through `bun run test`; lint, typecheck, vocabulary checks and JS bundles pass. On macOS, checked empty entries before writing dummy credentials, verified CLI source/status and native Keychain lookup, verified hidden TTY input is not echoed, and verified MCP stdio `list_accounts` discovers two stored accounts without an env block. Both dummy entries were deleted afterward. Review findings about output defaults and cross-resource shadowing were fixed with regression tests.
