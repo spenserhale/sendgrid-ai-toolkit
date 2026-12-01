@@ -2,12 +2,12 @@
 
 Typed SendGrid deliverability client for **one account**: suppression lists, unsubscribe groups, Email Activity, and two composites. It does not send mail. For several accounts, use [`@sendgrid-toolkit/sdk-ma`](../sdk-ma).
 
-The main entry depends only on `zod` and runs anywhere `fetch` exists.
+The main entry depends only on `zod` and uses no Node or Bun API. The package is TypeScript source for now, so use Bun or a bundler: Node does not strip types inside `node_modules`.
 
 ```ts
 import { SendgridClient, clearSuppressions, diagnoseEmail } from "@sendgrid-toolkit/sdk";
 
-const client = new SendgridClient({ apiKey });
+const client = new SendgridClient({ apiKey: "SG.xxx" });
 
 const diagnosis = await diagnoseEmail(client, "someone@example.com");
 // diagnosis.errors lists sources that could not be checked: unknown, not clean.

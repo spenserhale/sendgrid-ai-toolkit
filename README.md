@@ -136,7 +136,8 @@ packages/cli/   packages/mcp/
     (Stricli)    (FastMCP)
 ```
 
-Both consumers are thin: all SendGrid knowledge lives in the SDK packages. `AccountManager.runAcrossAccounts`
+Both consumers are thin: all SendGrid knowledge lives in the SDK packages. They also import
+`@sendgrid-toolkit/sdk/node` directly for Node-only helpers. `AccountManager.runAcrossAccounts`
 uses `Promise.allSettled`, so one revoked key yields a structured per-account error rather than
 failing the call.
 
