@@ -42,6 +42,12 @@ function rank(source: string | undefined): number {
   return 0;
 }
 
+/** A layer's string value for `name`. Names are caller-provided, so skip built-ins such as `toString`. */
+function lookup(layer: Env | undefined, name: string): string | undefined {
+  const value: unknown = layer?.[name];
+  return typeof value === "string" ? value : undefined;
+}
+
 /** True when credential source `a` strictly takes precedence over `b`. */
 export function outranks(a: string | undefined, b: string | undefined): boolean {
   return rank(a) > rank(b);
@@ -66,25 +72,26 @@ export function resolveStoredCredentials(
     ...Object.fromEntries(Object.entries(env).filter(([, v]) => v !== undefined && v !== "")),
   };
 
-  const values: ResolvedCredentials["values"] = {};
-  const sources: ResolvedCredentials["sources"] = {};
-  for (const name of names) {
-    const keychainValue = options.keychainValues?.[name];
-    values[name] = env[name] || fileValues[name] || keychainValue || saved[name];
-    sources[name] = env[name]
+  const resolved = names.map((name) => {
+    const fromEnv = lookup(env, name);
+    const fromFile = lookup(fileValues, name);
+    const fromKeychain = lookup(options.keychainValues, name);
+    const fromConfig = lookup(saved, name);
+    const source = fromEnv
       ? "env"
-      : fileValues[name]
+      : fromFile
         ? `envfile:${file}`
-        : keychainValue
+        : fromKeychain
           ? "keychain"
-          : saved[name]
+          : fromConfig
             ? `config:${configFile}`
             : "missing";
-  }
+    return { name, value: fromEnv || fromFile || fromKeychain || fromConfig, source };
+  });
 
   return {
-    values,
-    sources,
+    values: Object.fromEntries(resolved.map(({ name, value }) => [name, value])),
+    sources: Object.fromEntries(resolved.map(({ name, source }) => [name, source])),
     settings: {
       SENDGRID_BASE_URL: merged.SENDGRID_BASE_URL,
       SENDGRID_TIMEOUT_MS: merged.SENDGRID_TIMEOUT_MS,
@@ -112,7 +119,7 @@ export async function resolveCredentials(
     );
   if (disabled)
     return resolveStoredCredentials(names, { ...options, keychain: { status: "disabled" } });
-  if (names.some((name) => env[name] || fileValues[name]))
+  if (names.some((name) => lookup(env, name) || lookup(fileValues, name)))
     return resolveStoredCredentials(names, { ...options, keychain: { status: "ok" } });
 
   const result = await readKeychainValues(options.secretStore ?? bunSecretStore(), names);

@@ -79,6 +79,19 @@ it("returns non-credential settings from the merged layers", async () => {
   expect(result.sources.SENDGRID_API_KEY).toBe("missing");
 });
 
+it.each(["toString", "constructor", "__proto__"])(
+  "reports %s as missing instead of an object built-in",
+  async (name) => {
+    const { reads, options } = setup();
+
+    const result = await resolveCredentials([name], options);
+
+    expect(reads).toEqual([name]);
+    expect(Object.entries(result.values)).toEqual([[name, undefined]]);
+    expect(Object.entries(result.sources)).toEqual([[name, "missing"]]);
+  },
+);
+
 it("ranks sources env > envfile > keychain > config > missing", () => {
   const ordered = ["env", "envfile:/a/.env", "keychain", "config:/a/config.json", "missing"];
   for (let i = 1; i < ordered.length; i++) {
