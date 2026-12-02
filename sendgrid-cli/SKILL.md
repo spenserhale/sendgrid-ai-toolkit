@@ -5,7 +5,7 @@ description: "Reference for the `sendgrid` CLI (from spenserhale/sendgrid-ai-too
 
 # sendgrid CLI
 
-Version 0.3.0. Investigate and fix email deliverability for one address across every configured SendGrid account (one per brand).
+Version 0.4.0. Investigate and fix email deliverability for one address across every configured SendGrid account (one per brand).
 
 ## Start here
 

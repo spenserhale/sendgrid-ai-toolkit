@@ -7,7 +7,7 @@ import { registerDiagnoseTools } from "./tools/diagnose.js";
 
 const server = new FastMCP({
   name: "sendgrid-toolkit",
-  version: "0.3.0",
+  version: "0.4.0",
   instructions:
     "SendGrid deliverability tools that fan out across every configured account. " +
     "For 'why isn't this person getting our email?' call diagnose_email first. " +

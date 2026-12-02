@@ -79,7 +79,9 @@ and `lint-vocab.ts` all consume it. Give every positional a `placeholder` and ev
 
 ## Releasing
 
-Bump `version` in all four `packages/*/package.json` (they stay in lockstep), commit, tag `vX.Y.Z`, push the tag.
+Bump `version` in all four `packages/*/package.json` and in `packages/mcp/src/index.ts` (they stay in
+lockstep), rename the CHANGELOG `[Unreleased]` heading, run `bun install` and `bun run build:skill`, commit,
+tag `vX.Y.Z`, push the tag.
 `.github/workflows/release.yml` compiles binaries and publishes the GitHub Release consumed by
 `scripts/install.sh` and `sendgrid upgrade`. Do not run `bun build --compile` locally on Apple
 Silicon (hangs); use `bun run build` for a JS bundle smoke test.

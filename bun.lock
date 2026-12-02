@@ -12,7 +12,7 @@
     },
     "packages/cli": {
       "name": "@sendgrid-toolkit/cli",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "bin": {
         "sendgrid": "src/bin.ts",
       },
@@ -25,7 +25,7 @@
     },
     "packages/mcp": {
       "name": "@sendgrid-toolkit/mcp",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@sendgrid-toolkit/sdk": "workspace:*",
         "@sendgrid-toolkit/sdk-ma": "workspace:*",
@@ -36,14 +36,14 @@
     },
     "packages/sdk": {
       "name": "@sendgrid-toolkit/sdk",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "zod": "^3.24.0",
       },
     },
     "packages/sdk-ma": {
       "name": "@sendgrid-toolkit/sdk-ma",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "dependencies": {
         "@sendgrid-toolkit/sdk": "workspace:*",
         "zod": "^3.24.0",
