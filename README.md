@@ -153,9 +153,10 @@ bun run build:skill # regenerate sendgrid-cli/SKILL.md
 bun run compile     # local standalone binaries into dist/ (CI builds the release matrix)
 ```
 
-Releases: push a `v*` tag. The Release workflow tests, compiles CLI + MCP binaries for
-linux/darwin (x64, arm64) and windows-x64, attaches them with SHA256 checksums, and publishes a
-GitHub Release that `scripts/install.sh` and `sendgrid upgrade` consume.
+Push a `v*` tag to publish a release. The workflow tests and compiles the CLI and
+MCP binaries for Linux, macOS, and Windows. It signs and notarizes the Apple Silicon
+and Intel macOS binaries before uploading release assets and SHA256 checksums.
+`scripts/install.sh` and `sendgrid upgrade` download those release assets.
 
 ### Adding an API operation
 
